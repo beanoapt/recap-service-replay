@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Watch</title>
+<style>
+  :root {
+    --bg: #08080A;
+    --surface: #17171B;
+    --hair: rgba(255,255,255,0.08);
+    --gold: #D9B36C;
+    --muted: #96969C;
+    --text: #F5F5F4;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Display", Inter, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { padding-bottom: 80px; }
+
+  /* nav */
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 22px 44px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(180deg, rgba(8,8,10,0.85), rgba(8,8,10,0));
+    backdrop-filter: blur(10px);
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .brand span { color: var(--gold); }
+  nav .links {
+    display: flex;
+    gap: 22px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* hero */
+  .hero {
+    position: relative;
+    height: 78vh;
+    min-height: 460px;
+    border-radius: 0 0 20px 20px;
+    overflow: hidden;
+    margin: 0 0 56px;
+  }
+  .hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.04);
+  }
+  .hero video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero .scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgba(8,8,10,1) 2%, rgba(8,8,10,0.35) 42%, rgba(8,8,10,0.05) 65%),
+      linear-gradient(90deg, rgba(8,8,10,0.55) 0%, rgba(8,8,10,0) 45%);
+  }
+  .hero iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .hero-content {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    bottom: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .hero-text { max-width: 520px; }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .hero-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    margin: 0 0 10px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* glass play button */
+  .glass-play {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1), background 0.25s ease;
+  }
+  .glass-play:hover {
+    transform: scale(1.08);
+    background: rgba(255,255,255,0.18);
+  }
+  .glass-play svg { margin-left: 3px; }
+  .glass-play.small { width: 46px; height: 46px; }
+
+  /* rows */
+  .row { margin: 0 0 40px; }
+  .row-head {
+    padding: 0 44px;
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .row-track { position: relative; }
+  .row-scroll {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 4px 44px 8px;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+  .row-scroll::-webkit-scrollbar { display: none; }
+
+  .row-arrow {
+    position: absolute;
+    top: 0;
+    bottom: 8px;
+    width: 64px;
+    display: flex;
+    align-items: center;
+    border: none;
+    cursor: pointer;
+    background: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .row-track:hover .row-arrow.visible { opacity: 1; }
+  .row-arrow.left {
+    left: 0;
+    justify-content: flex-start;
+    padding-left: 10px;
+    background: linear-gradient(90deg, var(--bg) 20%, rgba(8,8,10,0));
+  }
+  .row-arrow.right {
+    right: 0;
+    justify-content: flex-end;
+    padding-right: 10px;
+    background: linear-gradient(270deg, var(--bg) 20%, rgba(8,8,10,0));
+  }
+  .row-arrow .chev {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(23,23,27,0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .row-arrow:hover .chev {
+    background: rgba(40,40,46,0.95);
+    transform: scale(1.06);
+  }
+
+  .card {
+    flex: 0 0 auto;
+    width: 300px;
+    cursor: pointer;
+  }
+  .card .thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
+    transition: transform 0.28s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.28s ease;
+  }
+  .card:hover .thumb {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 18px 34px rgba(0,0,0,0.45);
+  }
+  .card .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card .thumb iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .card .thumb .veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.18);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card:hover .thumb .veil { opacity: 1; }
+  .card-title {
+    margin: 10px 2px 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .player-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .player-overlay iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .player-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.2s ease;
+  }
+  .player-close:hover { background: rgba(30,30,34,0.85); }
+
+  .series-card {
+    flex: 0 0 auto;
+    width: 300px;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    background: var(--surface);
+    transform: scale(1);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+  .series-card:hover {
+    transform: translateY(-10px) scale(1.08);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(217,179,108,0.25);
+    z-index: 4;
+  }
+  .series-card.pop {
+    animation: series-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes series-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+    100% { transform: scale(1.08); }
+  }
+  .series-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .series-card .series-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(8,8,10,0.92) 0%, rgba(8,8,10,0.15) 55%);
+  }
+  .series-card .series-badge {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    right: 14px;
+  }
+  .series-card .series-badge .eyebrow {
+    margin: 0 0 4px;
+    font-size: 10px;
+  }
+  .series-card .series-badge .series-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .series-card .series-badge .series-count {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .series-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4,4,5,0.75);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    animation: sm-fade 0.18s ease-out;
+  }
+  @keyframes sm-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sm-rise { from { opacity: 0; transform: translateY(18px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .series-modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    border-radius: 14px;
+    overflow-y: auto;
+    position: relative;
+    animation: sm-rise 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .series-modal .player-close {
+    top: 16px;
+    right: 16px;
+  }
+
+  .series-banner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+  }
+  .series-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .series-banner .scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--surface) 4%, rgba(23,23,27,0.2) 55%, rgba(23,23,27,0.05) 75%);
+  }
+  .series-banner .banner-content {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 22px;
+  }
+  .series-banner .series-name {
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .series-banner .series-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 480px;
+    margin: 0;
+  }
+
+  .scroll-cue {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+  }
+  .scroll-cue .cue-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--hair);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: cue-bounce 1.6s ease-in-out infinite;
+  }
+  @keyframes cue-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+
+  .episode-list { padding: 4px 24px 28px; }
+  .episode-list .episode-heading {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 8px 0 12px;
+  }
+  .episode-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .episode-row:hover { background: rgba(255,255,255,0.05); }
+  .episode-row .ep-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 128px;
+    aspect-ratio: 16/9;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #000;
+  }
+  .episode-row .ep-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .episode-row .ep-thumb .ep-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.15);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .episode-row:hover .ep-thumb .ep-play { opacity: 1; }
+  .episode-row .ep-meta { min-width: 0; }
+  .episode-row .ep-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.35;
+  }
+  .episode-row .ep-num {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 0 3px;
+  }
+
+  .note {
+    margin: 48px 44px 0;
+    max-width: 560px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--hair);
+    padding-top: 16px;
+  }
+
+  @media (max-width: 720px) {
+    nav {
+      padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+      gap: 12px;
+    }
+    .brand { font-size: 14px; }
+    nav .links { font-size: 11px; }
+
+    .hero {
+      height: 42vh;
+      min-height: 260px;
+      border-radius: 0 0 14px 14px;
+      margin-bottom: 30px;
+    }
+
+    .row { margin-bottom: 24px; }
+    .row-scroll {
+      padding: 4px 18px 8px;
+      gap: 12px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .card { width: 62vw; max-width: 240px; scroll-snap-align: start; }
+    .series-card { width: 62vw; max-width: 240px; scroll-snap-align: start; }
+    .card-title { font-size: 12.5px; }
+    .series-card .series-name { font-size: 14.5px; }
+    .series-card .series-count { font-size: 11px; }
+
+    /* touch scrolling replaces click arrows on small screens */
+    .row-arrow { display: none; }
+
+    .player-close {
+      top: max(16px, env(safe-area-inset-top));
+      right: 16px;
+      width: 36px;
+      height: 36px;
+    }
+
+    /* series detail modal — go near full-screen instead of a
+       centered card, so there's room for the episode list */
+    .series-modal-overlay {
+      padding: 0;
+      align-items: flex-end;
+    }
+    .series-modal {
+      max-width: 100%;
+      max-height: 94vh;
+      width: 100%;
+      border-radius: 16px 16px 0 0;
+    }
+    .series-banner .banner-content { left: 18px; right: 18px; bottom: 16px; }
+    .series-banner .series-desc { font-size: 12.5px; }
+
+    .episode-list { padding: 4px 16px max(20px, env(safe-area-inset-bottom)); }
+    .episode-row { padding: 8px 4px; gap: 12px; }
+    .episode-row .ep-thumb { width: 92px; }
+    .episode-row .ep-title { font-size: 13px; }
+
+    .note { margin: 32px 18px 0; }
+  }
+
+  @media (max-width: 400px) {
+    .hero { height: 38vh; min-height: 220px; }
+    .card, .series-card { width: 68vw; }
+    .episode-row .ep-thumb { width: 84px; }
+  }
+</style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand"><span>●</span>RECAP</div>
+    <div class="links">Service Rewind</div>
+  </nav>
+
+  <header class="hero" id="hero"></header>
+
+  <div id="rows"></div>
+
+  <p class="note">
+    Streams directly from YouTube — nothing is downloaded or stored.
+    Add more rows or videos by editing the <code>ROWS</code> array in this file.
+  </p>
+
+  <script>
+    // ==============================================
+    // FEATURED HERO — no longer used for the banner at
+    // the top (that's now the autoplaying hero-video.mp4
+    // file below). Left here in case any other part of
+    // the page wants to reference a "featured" video —
+    // safe to delete if you don't need it.
+    // ==============================================
+    const FEATURED_VIDEO = { id: "E4NXjuRKFIk", title: "RECAP" };
+
+    const ROWS = [
+      {
+        title: "Here For This - Sermons",
+        type: "series",
+        description: "Weekly messages on living wholehearted for God, right where you are.",
+        videos: [
+          { id: "aKyVB-Fh7x8", title: "Here To Shine" },
+          { id: "pXKDPMQIvRw", title: "Here With A Story" },
+          { id: "UbVNFigWTDw", title: "Here For The One" },
+          { id: "Ho0ooovf0XY", title: "Here For The Whosoever" },
+          { id: "LGmbaNg94qo", title: "Here To Run" },
+          { id: "XDYKegOdc9A", title: "Here For The Harvest" }
+        ]
+      },
+      {
+        title: "SZN Of Shift",
+        type: "series",
+        description: "A season of change — teaching on repentance, faith, and stepping into what God has for you next.",
+        videos: [
+          { id: "T_Q-aLWSwoU", title: "The Door of Unbelief" },  
+          { id: "ETUr6Xu5mpI", title: "Repentance" },
+          { id: "SpT98yUWLlE", title: "Approach" },
+          { id: "E4NXjuRKFIk", title: "Pastor Sam Cousins" }
+        ]
+      },
+      {
+        title: "Seek Him",
+        type: "series",
+        description: "A series on drawing near to God — pressing past distraction and doubt to encounter Him personally.",
+        videos: [
+          { id: "MNqIULROiBw", title: "Closer Than You Think" },
+          { id: "MO1lA6duCns", title: "Satan's Devices To Outwit Us" },
+          { id: "VjIIo0RFNPE", title: "The Smile On His Face" },
+          { id: "0mD5z_OpV3E", title: "It's Worth The Wait - Pastor Danny Murphy" },
+          { id: "ujJp-QQDqOo", title: "When Jesus Speaks, Even Death Responds" },
+          { id: "_jaoExYCoEk", title: "The Miracle Of An Encounter - Pastor Werner Haeusler"},
+          { id: "IUPl0KWEB7w", title: "A Miracle In Motion - Pastor Sam Cousins"},
+          { id: "Y_bYNeitdwU", title: "Miracles: Be Bold In The Stormy Unexpected" },
+          { id: "nOckkVRto7g", title: "Miracles: When God Sends His Angels" },
+          { id: "UgJKsLir7tI", title: "Prayer Opens The Door To The Supernatural" },
+          { id: "ad8aynS_yDA", title: "Prayer: A Posture & Pattern (How To Pray Like Jesus) - Dr Phil Temple" },
+          { id: "12gDzPW_f4c", title: "I Stand At The Door & Knock - Pastor Tom Rawls" },
+          { id: "xxT_yzYx0Ps", title: "Fruitful Fatherhood - Pastor Sam Cousins"},
+          { id: "gONbmL6yYYQ", title: "Shout Like You Want To Be Heard - Pastor Sam Cousins" },
+          { id: "LG15cg-niIs", title: "Get Ready With Me - Bekkie Loades" },
+          { id: "MQ-ajqhJwjk", title: "The Creator's Breath Part 1 - Pastor Tom Rawls" },
+          { id: "1NqVmnH16vU", title: "The Staff of Comfort - Pastor Paddy Venner"},
+          { id: "G7EPEtEGdNY", title: "Sit Then Serve - Pastor Sam Cousins"},
+          { id: "jti53zokrpU", title: "A Church That Burns Bright - Pastor Tom Rawls" },
+
+        ]     
+      },
+      {
+        title: "Hearing God",
+        type: "series",
+        description: "Learning to hear and respond to God's voice in our daily lives.",
+        videos: [
+          { id: "JykDqSuVBkw", title: "Conditions Required - Dr Phil Temple" },
+          { id: "5308velvaU4", title: "Hearing God In Our Ordinary - Bekkie Loades" },
+          { id: "1NQCydbsUWU", title: "Hearing The Voice Of God - Pastor Tom Rawls & Denise Rawls" },
+          { id: "8bCwohDmaTA", title: "Forgiveness - Unity - Pastor Tom Rawls" },
+          { id: "1UiggUGb0n0", title: "Choosing Unity - The Anatomy of Unity - Bekkie Loades" },
+        ]
+      },
+      {
+        title: "Joyful Joyful",
+        type: "series",
+        description: "A series on the joy of the Lord, and how to cultivate it in our lives.",
+        videos: [
+          { id: "PdeJBOJzsVQ", title: "A Light In The Darkness - Dr Phil Temple" },
+          { id: "Mhei3iPYspg", title: "The Nativity Told By Proclaimers Kids" },
+          { id: "lLt03tieehA", title: "Joyful Joyful - Pastor Tom Rawls" },
+        ]
+      },
+      {
+        title: "Heart For Our House 2025",
+        type: "series",
+        description: "A series of messages and teachings on having a heart for the house of God, and how to steward it well.",
+        videos: [
+          { id: "O6SBTFhseYM", title: "What Should I Do If I Feel Stuck? - Dr Phil Temple" },
+          { id: "wji_QKPyJ4I", title: "Joy In The Journey - Pastor Sam Cousins" },
+  
+        ]
+      },
+      {
+        title: "Strong Women",
+        type: "series",
+        description: "A series of messages and teachings on the strength and power of women in the church, and how to embrace it.",
+        videos: [
+          { id: "O_rx3nZ08B0", title: "Be Soul Food, Not Eye Candy - Dr Esther Ounounou Cousins" },
+          { id: "EKuo31MYZ4M", title: "Mother's Day - Pastor Denise Rawls" },
+        ]
+      },
+      {
+        title: "Say Something: Getting Better At Sharing Good News",
+        type: "series",
+        description: "A series of messages and teachings on how to share the good news of Jesus with others, and how to do it effectively.",
+        videos: [
+          { id: "t1aUPhpbojM", title: "People Watching - Pastor Tom Rawls" },
+          { id: "ZA5JMW-G548", title: "I Think I've Found A Loophole - Sam Cousins" },
+      ]
+      },
+      {
+        title: "Philippians: A Book Study",
+        type: "series",
+        description: "A series of messages and teachings on the book of Philippians, and how to apply its principles to our lives.",
+        videos: [
+          { id: "7xCb8Shhi-U", title: "Chapter One - Sam Cousins" },
+          { id: "V4g7K26QSxc", title: "Chapter Two - Pastor Tom Rawls" },
+          { id: "TvKqg3YfRhE", title: "Chapter Three - Dr Phil Temple" },
+          { id: "Ph624V1RXdM", title: "Chapter Four - Pastor Tom Rawls" },
+        ]
+      },
+      {
+        title: "Heart For Our House 2022",
+        type: "series",
+        description: "A series of messages and teachings on having a heart for the house of God, and how to steward it well.",
+        videos: [
+          { id: "_jl002SiXlk", title: "Heart For Our House 2022 Part 1" },
+          { id: "cd2JZXDSIOM", title: "Heart For Our House 2022 Part 2" },
+        ]
+      },
+      {
+        title: "RE:VISION",
+        type: "series",
+        description: "A series on revisioning our lives and our church, and how to step into the future with faith and courage.",
+        videos: [
+          { id: "ZL-aBeHS8mg", title: "Creating A Relevant Church - Pastor Tom Rawls" },
+        ]
+      },
+      {
+        title: "Kingdom",
+        type: "series",
+        description: "A series on the kingdom of God, and how to live as citizens of that kingdom in our daily lives.",
+        videos: [
+          { id: "bVOWsEcAaxs", title: "Kingdom Ready? - Dr Phil Temple" },
+          { id: "EFea4z2Msa0", title: "Everyday People - Kingdom - Sam Cousins, Bekkie Loades, Mark Hodder, Christian Alcock" },
+        ]
+      }
+    ];
+
+    const playIcon = (size) => `
+      <svg width="${size === 'small' ? 16 : 20}" height="${size === 'small' ? 16 : 20}" viewBox="0 0 24 24" fill="none">
+        <path d="M6 4.5v15l13-7.5-13-7.5z" fill="#F5F5F4"/>
+      </svg>`;
+
+    function openFullscreenPlayer(id) {
+      const overlay = document.createElement("div");
+      overlay.className = "player-overlay";
+      overlay.innerHTML = `
+        <button class="player-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      `;
+      document.body.appendChild(overlay);
+      document.body.style.overflow = "hidden";
+
+      const requestFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+      if (requestFs) {
+        requestFs.call(overlay).catch(() => {});
+      }
+
+      function closeOverlay() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+        overlay.remove();
+        document.body.style.overflow = "";
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("fullscreenchange", onFsChange);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") closeOverlay();
+      }
+      function onFsChange() {
+        if (!document.fullscreenElement) closeOverlay();
+      }
+      overlay.querySelector(".player-close").addEventListener("click", closeOverlay);
+      document.addEventListener("keydown", onKey);
+      document.addEventListener("fullscreenchange", onFsChange);
+    }
+
+    function openSeriesModal(rowData) {
+      const cover = rowData.videos[0];
+      const overlay = document.createElement("div");
+      overlay.className = "series-modal-overlay";
+
+      const episodesHtml = rowData.videos.map((v, i) => `
+        <div class="episode-row" data-id="${v.id}">
+          <div class="ep-thumb">
+            <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" />
+            <div class="ep-play">${playIcon('small')}</div>
+          </div>
+          <div class="ep-meta">
+            <p class="ep-num">Episode ${i + 1}</p>
+            <p class="ep-title">${v.title}</p>
+          </div>
+        </div>
+      `).join("");
+
+      overlay.innerHTML = `
+        <div class="series-modal">
+          <button class="player-close" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="series-banner">
+            <img src="https://i.ytimg.com/vi/${cover.id}/maxresdefault.jpg" alt="" />
+            <div class="scrim"></div>
+            <div class="banner-content">
+              <p class="eyebrow">Series</p>
+              <h2 class="series-name">${rowData.title}</h2>
+              <p class="series-desc">${rowData.description || ""}</p>
+            </div>
+          </div>
+          <div class="scroll-cue">
+            <button class="cue-btn" aria-label="Scroll to episodes">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="#96969C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="episode-list">
+            <p class="episode-heading">${rowData.videos.length} episodes</p>
+            ${episodesHtml}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.body.style.overflow = "hidden";
+
+      const modal = overlay.querySelector(".series-modal");
+      const list = overlay.querySelector(".episode-list");
+
+      overlay.querySelector(".cue-btn").addEventListener("click", () => {
+        list.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      overlay.querySelectorAll(".episode-row").forEach(row => {
+        row.addEventListener("click", () => openFullscreenPlayer(row.dataset.id));
+      });
+
+      function closeModal() {
+        overlay.remove();
+        document.body.style.overflow = "";
+        document.removeEventListener("keydown", onKey);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") closeModal();
+      }
+      overlay.querySelector(".player-close").addEventListener("click", closeModal);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      document.addEventListener("keydown", onKey);
+    }
+
+    // hero — autoplaying featured video, no text or play button overlay.
+    // File lives alongside this HTML file as hero-video.mp4 — swap that
+    // file (keep the same filename) to change the featured video.
+    const hero = document.getElementById("hero");
+    hero.innerHTML = `
+      <video src="hero-video.mp4" autoplay muted loop playsinline></video>
+    `;
+
+    // rows — build each one from ROWS, with its own unique ids and arrow logic
+    // Shuffle the order of the series/rows each time the page loads, so
+    // the homepage feels alive rather than always looking the same.
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    const shuffledRows = shuffle(ROWS);
+
+    const rowsContainer = document.getElementById("rows");
+    const chevLeft = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const chevRight = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    const section = document.createElement("section");
+    section.className = "row";
+    section.innerHTML = `
+      <div class="row-track">
+        <button class="row-arrow left" aria-label="Scroll left">
+          <span class="chev">${chevLeft}</span>
+        </button>
+        <div class="row-scroll"></div>
+        <button class="row-arrow right visible" aria-label="Scroll right">
+          <span class="chev">${chevRight}</span>
+        </button>
+      </div>
+    `;
+    rowsContainer.appendChild(section);
+
+    const scrollEl = section.querySelector(".row-scroll");
+    const arrowLeft = section.querySelector(".row-arrow.left");
+    const arrowRight = section.querySelector(".row-arrow.right");
+
+    shuffledRows.forEach((rowData) => {
+      // Series rows keep a fixed episode order (numbering matters);
+      // regular rows shuffle their videos on every load.
+      if (rowData.type !== "series") {
+        rowData.videos = shuffle(rowData.videos);
+      }
+
+      if (rowData.type === "series") {
+        const cover = rowData.videos[0];
+        const card = document.createElement("div");
+        card.className = "series-card";
+        card.innerHTML = `
+          <img src="https://i.ytimg.com/vi/${cover.id}/hqdefault.jpg" alt="" />
+          <div class="series-scrim"></div>
+          <div class="series-badge">
+            <p class="eyebrow">Series</p>
+            <p class="series-name">${rowData.title}</p>
+            <p class="series-count">${rowData.videos.length} episodes</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          card.classList.add("pop");
+          setTimeout(() => openSeriesModal(rowData), 140);
+        });
+        scrollEl.appendChild(card);
+      } else {
+        rowData.videos.forEach(v => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="thumb">
+              <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" />
+              <div class="veil">
+                <div class="glass-play small">${playIcon('small')}</div>
+              </div>
+            </div>
+            <p class="card-title">${v.title}</p>
+          `;
+          card.querySelector(".thumb").addEventListener("click", () => {
+            openFullscreenPlayer(v.id);
+          });
+          scrollEl.appendChild(card);
+        });
+      }
+    });
+
+    const STEP = 3 * (300 + 18);
+    arrowLeft.addEventListener("click", () => {
+      scrollEl.scrollBy({ left: -STEP, behavior: "smooth" });
+    });
+    arrowRight.addEventListener("click", () => {
+      scrollEl.scrollBy({ left: STEP, behavior: "smooth" });
+    });
+
+    function updateArrows() {
+      const max = scrollEl.scrollWidth - scrollEl.clientWidth - 2;
+      arrowLeft.classList.toggle("visible", scrollEl.scrollLeft > 4);
+      arrowRight.classList.toggle("visible", scrollEl.scrollLeft < max);
+    }
+    scrollEl.addEventListener("scroll", updateArrows);
+    window.addEventListener("resize", updateArrows);
+    updateArrows();
+  </script>
+</body>
+</html>
